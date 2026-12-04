@@ -1,0 +1,17 @@
+# Your own forecast records stay on your computer (not uploaded)
+backups/*.csv
+eski_surumler/python-streamlit/data/*
+!eski_surumler/python-streamlit/data/.gitkeep
+eski_surumler/python-streamlit/backups/*.csv
+eski_surumler/python-streamlit/tests/data/
+
+# Python / editors / OS
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
