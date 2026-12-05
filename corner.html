@@ -174,9 +174,12 @@ function render(){const days=[...new Set(D.fc.hourly.time.map(t=>t.slice(0,10)))
 
 ['d0','d1','d2'].forEach((id,i)=>$(id).addEventListener('click',()=>{if(LOCK&&i>0)return;day=i;try{localStorage.setItem('ltfm-corner-day',String(i));}catch(e){}render();}));
 try{const s=localStorage.getItem('ltfm-corner-day');if(s!==null&&!LOCK)day=+s;}catch(e){}
-async function load(){try{const [a,b]=await Promise.all([fetch(FC).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}),fetch(AQ).then(r=>r.ok?r.json():null).catch(()=>null)]);D={fc:a,aq:b};live=true;fetched=new Date().toLocaleString('en-GB',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'});}
- catch(e){let snap=null;try{snap=JSON.parse($('snap').textContent);}catch(x){}if(snap&&snap.fc){D={fc:snap.fc,aq:snap.aq};fetched=snap.fetched;}}
- if(!D){$('srcnote').textContent='No data: the live sources could not be reached. Open the corner from the dashboard’s web address.';$('out').innerHTML='';return;}
+async function getJSON(u,tries=3){for(let i=0;i<tries;i++){try{const r=await fetch(u);if(r.ok)return await r.json();}catch(e){}if(i<tries-1)await new Promise(z=>setTimeout(z,1500*(i+1)));}throw new Error('unreachable');}
+const CK='ltfm-corner-cache-v1';
+async function load(){let cached=false;try{const [a,b]=await Promise.all([getJSON(FC),getJSON(AQ,2).catch(()=>null)]);D={fc:a,aq:b};live=true;fetched=new Date().toLocaleString('en-GB',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'});try{localStorage.setItem(CK,JSON.stringify({fc:a,aq:b,fetched}));}catch(x){}}
+ catch(e){let c=null;try{c=JSON.parse(localStorage.getItem(CK));}catch(x){}if(c&&c.fc){D={fc:c.fc,aq:c.aq};fetched=c.fetched;cached=true;}else{let snap=null;try{snap=JSON.parse($('snap').textContent);}catch(x){}if(snap&&snap.fc){D={fc:snap.fc,aq:snap.aq};fetched=snap.fetched;}}}
+ if(cached){$('srcnote').textContent='Live sources busy right now: showing your last loaded data from '+fetched+' Istanbul time. Reload in a minute for fresh data.';render();return;}
+ if(!D){$('srcnote').textContent='No data yet: the live sources did not answer. Reload in a minute (on the dashboard’s web address).';$('out').innerHTML='';return;}
  $('srcnote').textContent=live?'Live data, loaded '+fetched+' Istanbul time.':'Saved real data from '+fetched+' Istanbul time (this preview cannot load live data; the dashboard’s web page does).';render();}
 load();
 }
