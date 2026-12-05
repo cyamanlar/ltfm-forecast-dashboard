@@ -18,15 +18,15 @@ const LOCAL={NE:'poyraz',NNE:'poyraz',ENE:'poyraz',SW:'lodos',SSW:'lodos',WSW:'l
 
 const CSS=`
 .imp{--i-ink:#1c2b36;--i-mut:#4a5d6a;--i-navy:#1f5f8b;--i-line:#c9d6de;--i-soft:#eef4f8;--i-sky:#dcebf3;--i-sea:#2f6f8f;--i-accent:#c8553d;--i-warn:#b07a00;
- background:#fff;border:1px solid var(--i-line);border-radius:12px;overflow:hidden;margin:14px 0;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);color:var(--i-ink)}
+ background:#fff;border:1px solid var(--i-line);border-radius:14px;overflow:hidden;margin:14px 0;display:block;color:var(--i-ink)}
 .imp *{box-sizing:border-box}
 .imp-scene{background:var(--i-sky);position:relative;min-height:100%}
-.imp-scene svg{display:block;width:100%;height:100%;min-height:300px}
+.imp-scene{height:230px}.imp-scene svg{display:block;width:100%;height:100%}
 .imp-body{padding:18px 20px 14px;display:flex;flex-direction:column;gap:12px}
 .imp-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 .imp-eyebrow{letter-spacing:.12em;text-transform:uppercase;font-size:11.5px;font-weight:800;color:var(--i-navy);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 .imp h2{font-size:1.3rem;margin:3px 0 0;font-weight:700;line-height:1.2}
-.imp-sub{font-size:13px;color:var(--i-mut);margin-top:3px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.imp-sum{font-size:16px;font-weight:600;margin-top:6px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--i-ink)}.imp-sub{font-size:13px;color:var(--i-mut);margin-top:3px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 .imp-seg{display:inline-flex;border:1px solid var(--i-line);border-radius:8px;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 .imp-seg button{border:0;border-radius:0;background:#fff;color:var(--i-ink);padding:7px 14px;font-size:13px;font-weight:600;min-height:34px}
 .imp-seg button+button{border-left:1px solid var(--i-line)}
@@ -41,7 +41,7 @@ const CSS=`
 .imp-ico{grid-row:span 2;width:34px;height:34px;border-radius:8px;background:var(--i-soft);display:grid;place-items:center;color:var(--i-navy)}
 .imp-tile.attn .imp-ico{background:#fff6dc;color:var(--i-warn)}
 .imp-lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--i-mut);font-weight:700}
-.imp-val{font-size:14.5px;font-weight:700;line-height:1.25;color:var(--i-ink)}
+.imp-val{font-size:15px;font-weight:700;line-height:1.25;color:var(--i-ink)}
 .imp-detail{border-top:1px solid var(--i-line);padding-top:10px;font-size:14px;line-height:1.5;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 .imp-detail h3{font-family:Georgia,"Times New Roman",serif;font-size:1rem;margin:0 0 4px}
 .imp-detail p{margin:0 0 6px}
@@ -53,8 +53,8 @@ const CSS=`
 .imp-lock{font-size:13px;color:var(--i-mut);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 .imp-skel{height:52px;border-radius:10px;background:linear-gradient(90deg,#eef3f6,#f7fafb,#eef3f6);background-size:200% 100%;animation:impsh 1.4s infinite}
 @keyframes impsh{to{background-position:-200% 0}}
-@media (max-width:820px){.imp{grid-template-columns:1fr}.imp-scene svg{min-height:0;height:220px}.imp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:420px){.imp-grid{grid-template-columns:1fr}}
+@media (max-width:820px){.imp-scene{height:180px}.imp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:340px){.imp-grid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.imp *{animation:none!important;transition:none!important}}
 @media print{.imp{display:none}}
 `;
@@ -86,6 +86,7 @@ function compute(d){const I=hoursOf(d,8,20);if(I.length<6)return null;
   dust:mx(aqAt('dust',d)),pm10:mx(aqAt('pm10',d)),pm25:mx(aqAt('pm2_5',d)),aqi:mx(aqAt('european_aqi',d)),uv:mx(aqAt('uv_index',d))};}
 
 /* ---------- six decisions ---------- */
+const x_s=(sahara,lvl)=>sahara?', with Saharan dust':lvl>=2?', with dusty air':'';
 function decide(w){
  const rainy=w.nWet>=Math.ceil(w.have/2)||(fin(w.pp)&&w.pp>=50),snowy=rainy&&fin(w.tmin)&&w.tmin<=1.5,split=w.nWet>0&&w.nWet<w.have,stormy=fin(w.gust)&&w.gust>=30;
  const f=w.feelMin,wear=[];
@@ -97,70 +98,96 @@ function decide(w){
  let score=Math.round(100*(0.45*sun+0.25*breeze+0.3*dryA));if(rainy)score=Math.min(score,15);if(stormy)score=Math.min(score,40);
  const hl=fin(w.rh)&&w.rh>=85&&(w.gust||0)>=20?3:fin(w.rh)&&w.rh>=80?2:(w.gust||0)>=25?2:fin(w.rh)&&w.rh>=70?1:0;
  const north=fin(w.dir)?Math.cos(w.dir*Math.PI/180)>=0:true,cmp=fin(w.dir)?C16[Math.round(w.dir/22.5)%16]:'',ln=LOCAL[cmp]||'',calm=!fin(w.windMid)||w.windMid<5;
- return {rainy,snowy,stormy,split,north,calm,wear,lvl,sahara,score,hl,tiles:[
-  {k:'wear',lbl:'What to wear',val:cap(wear.slice(0,3).join(', '))+(wear.length>3?' +'+(wear.length-3):''),attn:fin(f)&&f<=0,
+ const feelW=!fin(f)?'':f<=0?'Freezing':f<=7?'Cold':f<=13?'Cool':f<=18?'Mild':'Warm';
+ const mood=feelW+(snowy?', with sleet or snow':rainy?(stormy?', wet and windy':' and wet'):stormy?' and windy':(fin(w.cloud)&&w.cloud<40)?' and sunny':' and dry')+(x_s(sahara,lvl));
+ const todo=cap((wear[0]||'a jacket')+' on')+(rainy?(stormy?', hood up':', umbrella in your bag'):'')+(lvl>=2||sahara?', mask in your pocket':'')+'.';
+ const summary=(feelW?mood+'. ':'')+todo;
+ return {summary,rainy,snowy,stormy,split,north,calm,wear,lvl,sahara,score,hl,tiles:[
+  {k:'wear',lbl:'Outfit',val:cap(wear.slice(0,3).join(', '))+(wear.length>3?' +'+(wear.length-3):''),attn:fin(f)&&f<=0,
    h:'What to wear',p:'It will feel like <b>'+r0(w.feelMin)+' to '+r0(w.feelMax)+' °C</b> between 08 and 20 h'+(stormy?', with gusts up to '+r0(w.gust)+' kt':'')+'. Suggested: '+esc(wear.join(', '))+'.'+(snowy?' Air near freezing: rain may turn to sleet or snow.':''),
    rule:'Feels-like ≤ 0 °C: coat, hat, gloves, scarf · ≤ 7: coat and scarf · ≤ 13: jacket and sweater · ≤ 18: light jacket. Rain adds an umbrella, or a hood when gusts reach 30 kt.'},
-  {k:'air',lbl:'Air and dust',val:['Clean air, no mask','Sensitive groups: mask','Mask advised outdoors','Mask on, stay in more'][lvl]+(sahara?' · Saharan dust':''),attn:lvl>=2||sahara,
+  {k:'air',lbl:'Air',val:['Fresh air, no mask','Sensitive lungs? Bring a mask','Mask up outdoors','Mask on, stay in more'][lvl]+(sahara?' · Saharan dust':''),attn:lvl>=2||sahara,
    h:'Air and dust',p:'European air-quality index up to <b>'+r0(w.aqi)+'</b> ('+['good to fair','moderate','poor','very poor'][lvl]+'). Saharan dust '+r0(w.dust)+' µg/m³, PM10 '+r0(w.pm10)+', PM2.5 '+r0(w.pm25)+' µg/m³.'+(sahara?' Dust from North Africa usually arrives with a lodos.':''),
    rule:'Index ≤ 40 no mask · 41–60 sensitive groups · 61–80 FFP2 outdoors · above 80 limit time outside. Dust ≥ 50 µg/m³ is flagged. Source: CAMS air-quality forecast.'},
-  {k:'rain',lbl:'Umbrella',val:rainy?(stormy?'Rain and gusts: wear a hood':'Take an umbrella'):split?'Small one, just in case':'Not needed',attn:rainy,
+  {k:'rain',lbl:'Umbrella',val:rainy?(stormy?'Rain + wind: hood up':'Bring an umbrella'):split?'Pack a small one, just in case':'Leave it at home',attn:rainy,
    h:'Umbrella',p:'<b>'+w.nWet+' of '+w.have+'</b> models give rain between 08 and 20 h'+(fin(w.pp)?'; highest chance '+r0(w.pp)+'%':'')+(fin(w.rain)?'; median amount '+(Math.round(w.rain*10)/10)+' mm':'')+'. '+(split?'The models disagree, so the answer is less certain.':'The models agree.'),
    rule:'Umbrella when at least half of the models give ≥ 0.5 mm in the daytime, or the chance of rain reaches 50%.'},
-  {k:'dry',lbl:'Laundry',val:(score>=60?'Hang it outside':score>=35?'Balcony, under cover':'Dryer day')+' · '+score+'/100',attn:score<35,
+  {k:'dry',lbl:'Laundry',val:(score>=60?'Hang it outside':score>=35?'Balcony, under cover':'Use the dryer')+' · '+score+'/100',attn:score<35,
    h:'Laundry',p:'Drying score <b>'+score+'/100</b>: sunshine '+r0(w.sw)+' W/m², wind '+r0(w.wind)+' kt, humidity '+r0(w.rh)+'%.'+(stormy?' Strong gusts: peg everything twice.':''),
    rule:'45% sunshine + 25% moderate breeze (best near 10 kt) + 30% dry air. Rain caps the score at 15, gusts ≥ 30 kt at 40.'},
-  {k:'hair',lbl:'Humidity and hair',val:['Good hair day','Slight frizz','Frizz likely','Hat day'][hl],attn:hl>=2,
+  {k:'hair',lbl:'Hair',val:['Good hair day','A little frizz','Frizz alert','Beanie day'][hl],attn:hl>=2,
    h:'Humidity and hair',p:'Daytime humidity <b>'+r0(w.rh)+'%</b>, gusts up to <b>'+r0(w.gust)+' kt</b>.',
    rule:'Humidity ≥ 85% with gusts ≥ 20 kt: hat day · ≥ 80% or gusts ≥ 25 kt: frizz likely · ≥ 70%: slight frizz.'},
-  {k:'plane',lbl:'Runways at LTFM',val:calm?'Light wind: either direction':north?'Take-offs towards the north':'Take-offs towards the south',attn:false,
+  {k:'plane',lbl:'Planes',val:calm?'Calm: either runway direction':north?'Take-offs over the Black Sea':'Take-offs towards the city',attn:false,
    h:'Runways at LTFM',p:'Wind at 12–15 h from <b>'+(fin(w.dir)?Math.round(w.dir)+'° '+cmp:'–')+'</b>'+(ln?' ('+ln+')':'')+', about '+r0(w.windMid)+' kt. Aircraft take off and land into the wind; LTFM’s runways run roughly north–south.',
    rule:'Wind with a northerly component: take-offs to the north, over the Black Sea. Southerly: towards the city. Below 5 kt the tower may choose either.'}
  ]};}
 
 /* ---------- editorial scene that follows the forecast ---------- */
 function scene(w,x){
- const cloudy=fin(w.cloud)&&w.cloud>=55,overcast=fin(w.cloud)&&w.cloud>=85,cold=fin(w.feelMin)&&w.feelMin<=7,windy=(w.gust||0)>=22,dusty=x.lvl>=1||x.sahara;
- const sky=x.rainy?'#cfdde5':overcast?'#d6e2e9':'#dcebf3';
- const coat=cold?'#1f5f8b':'#6e9fbf',lean=windy?-6:0,sway=windy?16:6;
- let s='<svg viewBox="0 -70 340 320" preserveAspectRatio="xMidYMax slice" role="img" aria-label="'+esc(sceneLabel(w,x))+'">';
- s+='<rect y="-70" width="340" height="320" fill="'+sky+'"/>';
- if(!cloudy)s+='<circle cx="268" cy="10" r="22" fill="#f1d38a"/>';
- if(cloudy)s+='<g fill="#fff" transform="translate(0 -30)" opacity="'+(overcast?.95:.85)+'"><path d="M30 60a16 16 0 0 1 30-6 12 12 0 0 1 20 10H30z"/><path d="M190 46a18 18 0 0 1 34-6 13 13 0 0 1 22 12h-56z"/>'+(overcast?'<path d="M110 34a14 14 0 0 1 26-4 10 10 0 0 1 16 8h-42z"/>':'')+'</g>';
- if(dusty)s+='<rect y="-70" width="340" height="320" fill="#d9b98a" opacity="'+(x.sahara?.28:.14)+'"/>';
- // plane
- const px=x.north?90:240,dirS=x.north?-1:1;
- s+='<g transform="translate('+px+' 92) scale('+dirS+' 1) rotate(-14)" fill="#1c2b36"><path d="M-18 0h30l8-3-8-3h-30z"/><path d="M-4 -3l-6-10h5l10 10z"/><path d="M-4 0l-6 9h5l10-9z"/><path d="M-18 -3l-4-6h3l5 6z"/></g>';
- s+='<path d="M'+(x.north?128:202)+' 104q'+(x.north?30:-30)+' 6 '+(x.north?60:-60)+' 20" stroke="#1c2b36" stroke-width="1" stroke-dasharray="3 4" fill="none" opacity=".45"/>';
- // skyline + sea
- s+='<path d="M0 168h28v-12l8-10 8 10v-30h4v30h22v-10q16-20 32 0v10h40l6-26 6 26h56v-8q14-16 28 0v8h40v-18h4v18h58v20H0z" fill="#a9c3d2"/>';
- s+='<rect y="168" width="340" height="82" fill="'+(x.rainy?'#3d6f88':'#2f6f8f')+'"/>';
- s+='<g stroke="#fff" stroke-width="1.5" opacity=".35"><path d="M20 186h40M120 196h60M230 184h50M60 214h70"/></g>';
- // ferry
- s+='<g transform="translate(128 172)"><path d="M0 8h70l-8 9H6z" fill="#fff"/><rect x="14" y="0" width="38" height="8" fill="#fff"/><rect x="28" y="-6" width="6" height="6" fill="#c8553d"/><g fill="#2f6f8f"><rect x="18" y="2" width="5" height="3"/><rect x="27" y="2" width="5" height="3"/><rect x="36" y="2" width="5" height="3"/><rect x="45" y="2" width="5" height="3"/></g></g>';
+ const cloudy=fin(w.cloud)&&w.cloud>=55,overcast=fin(w.cloud)&&w.cloud>=85,cold=fin(w.feelMin)&&w.feelMin<=7,warm=fin(w.feelMin)&&w.feelMin>18,windy=(w.gust||0)>=22,dusty=x.lvl>=1||x.sahara,sunny=!cloudy;
+ const sky=x.rainy?'#c9dbe6':overcast?'#d3e1ea':'#cfe8f5',sky2=x.rainy?'#e3ecf1':'#eef7fb';
+ const FAR='#a7c3d4',MID='#86a9bf',NEAR='#5f86a0',INK='#1c2b36',CORAL='#e4572e',SUN='#ffc94a',SKIN='#e3b08f';
+ const lean=windy?-7:0;
+ let s='<svg viewBox="0 0 800 240" preserveAspectRatio="xMidYMax slice" role="img" aria-label="'+esc(sceneLabel(w,x))+'"><defs><linearGradient id="impSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+sky+'"/><stop offset="1" stop-color="'+sky2+'"/></linearGradient></defs>';
+ s+='<rect width="800" height="240" fill="url(#impSky)"/>';
+ if(sunny)s+='<circle cx="664" cy="78" r="22" fill="'+SUN+'"/><circle cx="664" cy="78" r="32" fill="'+SUN+'" opacity=".25"/>';
+ if(cloudy)s+='<g fill="#fff" transform="translate(0 44)" opacity="'+(overcast?.95:.85)+'"><path d="M80 52a20 20 0 0 1 38-6 15 15 0 0 1 25 14H80z"/><path d="M560 40a22 22 0 0 1 42-7 16 16 0 0 1 27 15h-69z"/><path d="M330 30a16 16 0 0 1 30-5 12 12 0 0 1 20 11h-50z"/>'+(overcast?'<path d="M700 70a18 18 0 0 1 34-6 13 13 0 0 1 22 12h-56z"/><path d="M200 70a14 14 0 0 1 26-4 10 10 0 0 1 17 9h-43z"/>':'')+'</g>';
+ // plane + trail
+ const pd=x.north?-1:1,px=x.north?170:372;
+ s+='<path d="M'+(px-pd*70)+' 92q'+(pd*35)+' -6 '+(pd*62)+' -24" stroke="'+INK+'" stroke-width="1.2" stroke-dasharray="3 5" fill="none" opacity=".4"/>';
+ s+='<g transform="translate('+px+' 64) scale('+(-pd)+' 1) rotate(-16)" fill="'+INK+'"><path d="M-20 0h32l9-3-9-3h-32z"/><path d="M-4 -3l-7-11h6l11 11z"/><path d="M-4 0l-7 10h6l11-10z"/><path d="M-20 -3l-5-7h4l6 7z"/></g>';
+ // seagulls
+ s+='<g stroke="'+INK+'" stroke-width="1.8" fill="none" stroke-linecap="round"><path d="M430 60q5-5 9 0q4-5 9 0"/><path d="M462 74q4-4 7 0q3-4 7 0"/><path d="M160 96q4-4 7 0q3-4 7 0"/></g>';
+ // far Asian shore
+ s+='<path d="M0 150q90-14 190-6t210 2 220-8 180 6v12H0z" fill="'+FAR+'"/>';
+ // Bosphorus Bridge
+ s+='<g fill="'+MID+'"><rect x="508" y="66" width="7" height="88"/><rect x="520" y="66" width="7" height="88"/><rect x="508" y="80" width="19" height="3"/><rect x="738" y="66" width="7" height="88"/><rect x="750" y="66" width="7" height="88"/><rect x="738" y="80" width="19" height="3"/><rect x="440" y="124" width="360" height="5"/></g>';
+ s+='<g stroke="'+MID+'" fill="none"><path d="M517 66Q632 136 747 66" stroke-width="2.2"/><path d="M517 66Q480 100 440 120M747 66Q775 92 800 104" stroke-width="2.2"/><g stroke-width="1">'+Array.from({length:19},(_,i)=>{const X=529+i*11.5,t=(X-517)/230,Y=66*(1-t)*(1-t)+136*2*t*(1-t)+66*t*t;return '<path d="M'+X+' '+(Y.toFixed(1))+'V124"/>';}).join('')+'</g></g>';
+ // mosque (domes + four minarets)
+ s+='<g fill="'+MID+'"><path d="M40 150v-22h140v22z"/><path d="M70 128a40 40 0 0 1 80 0z"/><path d="M52 132a16 16 0 0 1 32 0zM136 132a16 16 0 0 1 32 0z"/><rect x="108" y="82" width="4" height="10"/>'+[34,58,162,186].map((m,i)=>'<rect x="'+(m-2.5)+'" y="'+(i%3?72:84)+'" width="5" height="'+(i%3?78:66)+'"/><path d="M'+(m-3)+' '+(i%3?72:84)+'l3-14 3 14z"/><rect x="'+(m-4)+'" y="'+(i%3?96:104)+'" width="8" height="2.5"/>').join('')+'</g>';
+ // Galata hill, houses and tower
+ s+='<path d="M200 156q60-40 130-6v8H200z" fill="'+NEAR+'"/>';
+ s+='<g fill="'+NEAR+'">'+[[214,140,14,16],[232,132,12,24],[300,134,14,22],[316,140,12,16]].map(r=>'<rect x="'+r[0]+'" y="'+r[1]+'" width="'+r[2]+'" height="'+r[3]+'"/>').join('')+'</g>';
+ s+='<g><rect x="254" y="72" width="26" height="62" fill="#e9dfcf"/><rect x="254" y="72" width="26" height="62" fill="'+NEAR+'" opacity=".25"/><rect x="250" y="70" width="34" height="5" fill="#cdbfa8"/><g fill="'+NEAR+'"><rect x="259" y="80" width="4" height="8" rx="2"/><rect x="265" y="80" width="4" height="8" rx="2"/><rect x="271" y="80" width="4" height="8" rx="2"/><rect x="263" y="102" width="4" height="9" rx="2"/><rect x="263" y="120" width="4" height="9" rx="2"/></g><path d="M252 70l15-34 15 34z" fill="'+NEAR+'"/><path d="M267 36v-6" stroke="'+NEAR+'" stroke-width="2"/></g>';
+ // sea
+ s+='<rect y="154" width="800" height="56" fill="'+(x.rainy?'#3a7392':'#2a7fa8')+'"/><g stroke="#fff" stroke-width="1.6" opacity=".35" stroke-linecap="round"><path d="M30 172h50M140 186h70M560 178h60M680 192h50M420 196h40"/></g>';
+ // Maiden's Tower
+ s+='<g transform="translate(640 158)"><path d="M-22 10q22-8 44 0z" fill="'+NEAR+'"/><rect x="-12" y="-6" width="24" height="12" fill="#f1ece3"/><rect x="-4" y="-26" width="8" height="20" fill="#f1ece3"/><path d="M-6 -26l6-10 6 10z" fill="'+NEAR+'"/></g>';
+ // city-lines ferry
+ s+='<g transform="translate(400 160)"><path d="M0 14h96l-10 12H8z" fill="#fff"/><rect x="14" y="4" width="66" height="10" fill="#fff"/><rect x="24" y="-4" width="40" height="8" fill="#fff"/><rect x="40" y="-14" width="9" height="10" fill="'+SUN+'"/><rect x="40" y="-16" width="9" height="3" fill="'+INK+'"/><g fill="'+NEAR+'">'+[18,28,38,48,58,68].map(a=>'<rect x="'+a+'" y="6" width="6" height="4" rx="1"/>').join('')+'</g><path d="M0 26h96" stroke="#fff" stroke-width="1.5" opacity=".5"/></g>';
  // quay
- s+='<rect x="0" y="222" width="340" height="28" fill="#1c2b36"/>';
- // laundry line on a balcony post
- s+='<g transform="translate(222 196)"><path d="M0 26V-14M70 26V-14" stroke="#1c2b36" stroke-width="2.5"/><path d="M0 -12q35 '+(windy?4:9)+' 70 0" stroke="#1c2b36" stroke-width="1.2" fill="none"/>';
- if(!x.rainy)s+='<g transform="translate(16 -8) rotate('+(windy?-sway:3)+')"><path d="M0 0h16l3 6-4 1v12H1V7l-4-1z" fill="#fff"/></g><g transform="translate(46 -7) rotate('+(windy?-sway:-2)+')"><rect width="14" height="20" fill="#c8553d"/></g>';
- else s+='<g fill="#fff" opacity=".6"><rect x="30" y="-10" width="3" height="4"/><rect x="50" y="-8" width="3" height="4"/></g>';
+ s+='<rect y="208" width="800" height="32" fill="'+INK+'"/><rect y="206" width="800" height="3" fill="#3a4b57"/>';
+ // lamp post
+ s+='<g fill="'+INK+'"><rect x="196" y="150" width="4" height="58"/><path d="M190 150h16l-3-8h-10z"/></g>'+(x.rainy||overcast?'<circle cx="198" cy="153" r="6" fill="'+SUN+'" opacity=".5"/>':'');
+ // laundry line on balcony posts
+ s+='<g transform="translate(560 168)"><path d="M0 40V0M86 40V0" stroke="'+INK+'" stroke-width="3"/><path d="M0 3q43 '+(windy?5:11)+' 86 0" stroke="'+INK+'" stroke-width="1.3" fill="none"/>';
+ if(!x.rainy){const sw=windy?-18:4;s+='<g transform="translate(14 7) rotate('+sw+')"><path d="M0 0h18l4 7-5 1v13H1V8l-5-1z" fill="#fff"/></g><g transform="translate(42 9) rotate('+(windy?-16:-3)+')"><rect width="15" height="20" rx="2" fill="'+CORAL+'"/></g><g transform="translate(64 8) rotate('+(windy?-20:2)+')"><path d="M0 0h12v22l-6-5-6 5z" fill="'+SUN+'"/></g>';}
+ else s+='<g fill="#fff" opacity=".6"><rect x="30" y="6" width="3" height="5"/><rect x="56" y="7" width="3" height="5"/></g>';
  s+='</g>';
- // person
- s+='<g transform="translate(96 168) rotate('+lean+' 0 54)">';
- s+='<rect x="-6" y="40" width="5" height="16" fill="#1c2b36"/><rect x="2" y="40" width="5" height="16" fill="#1c2b36"/>';
- s+='<path d="M-11 8q11-6 22 0l2 34h-26z" fill="'+(x.stormy&&x.rainy?'#c8553d':coat)+'"/>';
- s+='<circle cx="0" cy="0" r="7" fill="#e3b89a"/>';
- if(x.stormy&&x.rainy)s+='<path d="M-9 2q9-16 18 0v-4q-9-10-18 0z" fill="#c8553d"/>';
- else if(cold)s+='<path d="M-7 -3q7-10 14 0z" fill="#c8553d"/><path d="M-8 7h16v4h-16z" fill="#c8553d"/><path d="M4 9v12h4V9z" fill="#c8553d"/>';
- if(x.rainy&&!x.stormy)s+='<path d="M10 14l8-30" stroke="#1c2b36" stroke-width="1.8"/><path d="M-6 -16q24-22 48 0q-6-4-12 0q-6-4-12 0q-6-4-12 0q-6-4-12 0z" fill="#c8553d" transform="rotate(-6 18 -16)"/>';
- if(x.lvl>=2||x.sahara)s+='<path d="M-6 1h12v4q-6 4-12 0z" fill="#fff"/>';
+ // Istanbul cat on the quay
+ s+='<g transform="translate(320 208)" fill="#e8a35a"><ellipse cx="0" cy="-9" rx="11" ry="9"/><circle cx="9" cy="-20" r="7"/><path d="M4 -25l2-7 4 5zM11 -26l4-6 1 7z"/><path d="M-10 -6q-12 2-8-12" stroke="#e8a35a" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="11" cy="-21" r="1.1" fill="'+INK+'"/></g>';
+ // student
+ const coatC=x.stormy&&x.rainy?SUN:cold?'#1f5f8b':warm?'#ffffff':'#3f8fbf';
+ s+='<g transform="translate(410 208) scale(1.12) rotate('+lean+' 0 0)">';
+ s+='<rect x="-8" y="-28" width="7" height="28" rx="2" fill="'+(warm?'#2f5f8a':INK)+'"/><rect x="1" y="-28" width="7" height="28" rx="2" fill="'+(warm?'#2f5f8a':INK)+'"/><ellipse cx="-5" cy="-1" rx="6" ry="2.5" fill="#fff"/><ellipse cx="5" cy="-1" rx="6" ry="2.5" fill="#fff"/>';
+ s+='<rect x="10" y="-60" width="10" height="26" rx="4" fill="'+SUN+'"/>';
+ s+=warm?'<path d="M-13 -62q13-7 26 0l2 26h-30z" fill="'+coatC+'" stroke="#d5e1e8"/><path d="M-13 -58l-6 18M13 -58l5 18" stroke="'+SKIN+'" stroke-width="5" stroke-linecap="round"/>':'<path d="M-14 -62q14-8 28 0l3 36h-34z" fill="'+coatC+'"/><path d="M0 -62v36" stroke="#000" stroke-opacity=".15"/>';
+ s+='<rect x="-3" y="-70" width="6" height="6" fill="'+SKIN+'"/><circle cx="0" cy="-77" r="9" fill="'+SKIN+'"/><path d="M-9 -78q0-11 9-11t9 9q-6-4-10-3t-8 5z" fill="#3b2a20"/>';
+ if(x.stormy&&x.rainy)s+='<path d="M-11 -74q-1-17 11-17t11 17l-3 0q0-12-8-12t-8 12z" fill="'+SUN+'"/>';
+ else if(cold)s+='<path d="M-10 -79q0-12 10-12t10 12z" fill="'+CORAL+'"/><circle cx="0" cy="-92" r="3" fill="'+CORAL+'"/><rect x="-9" y="-67" width="18" height="6" rx="2" fill="'+CORAL+'"/><rect x="3" y="-63" width="5" height="15" rx="1" fill="'+CORAL+'"/>';
+ else s+='<path d="M-10 -78a10 10 0 0 1 20 0" stroke="'+INK+'" stroke-width="2.2" fill="none"/><rect x="-12" y="-80" width="4" height="7" rx="2" fill="'+INK+'"/><rect x="8" y="-80" width="4" height="7" rx="2" fill="'+INK+'"/>';
+ if(sunny&&!cold)s+='<rect x="-6" y="-80" width="12" height="3.5" rx="1.5" fill="'+INK+'"/>';
+ if(x.lvl>=2||x.sahara)s+='<path d="M-7 -75h14v4q-7 5-14 0z" fill="#fff" stroke="#c9d6de"/>';
+ if(x.rainy&&!x.stormy)s+='<path d="M-12 -46l-6-50" stroke="'+INK+'" stroke-width="2"/><path d="M-50 -94q32-34 64 0q-8-6-16 0q-8-6-16 0q-8-6-16 0q-8-6-16 0z" fill="'+CORAL+'" transform="rotate(-8 -18 -96)"/>';
  s+='</g>';
  // weather on top
- if(x.rainy&&!x.snowy)s+='<g stroke="#4d6f86" stroke-width="1.3" opacity=".55">'+Array.from({length:34},(_,i)=>{const a=(i*53)%340,b=(i*37)%270-70;return '<path d="M'+a+' '+b+'l'+(windy?-7:-3)+' 12"/>';}).join('')+'</g>';
- if(x.snowy)s+='<g fill="#fff">'+Array.from({length:40},(_,i)=>'<circle cx="'+((i*53)%340)+'" cy="'+((i*41)%285-70)+'" r="'+(1.2+(i%3)*.6)+'"/>').join('')+'</g>';
- if(windy)s+='<g stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"><path d="M150 120q20-6 40 0t40 0"/><path d="M20 136q16-5 32 0t30 0"/></g>';
+ if(dusty)s+='<rect width="800" height="240" fill="#d9b98a" opacity="'+(x.sahara?.28:.13)+'"/>';
+ if(x.rainy&&!x.snowy)s+='<g stroke="#46708a" stroke-width="1.4" opacity=".5" stroke-linecap="round">'+Array.from({length:70},(_,i)=>{const a=(i*113)%800,b=(i*37)%200;return '<path d="M'+a+' '+b+'l'+(windy?-8:-3)+' 13"/>';}).join('')+'</g>';
+ if(x.snowy)s+='<g fill="#fff">'+Array.from({length:80},(_,i)=>'<circle cx="'+((i*113)%800)+'" cy="'+((i*41)%205)+'" r="'+(1.4+(i%3)*.7)+'"/>').join('')+'</g>';
+ if(windy)s+='<g stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".85"><path d="M300 112q22-7 44 0t44 0"/><path d="M60 120q18-6 36 0t34 0"/><path d="M640 104q18-6 36 0t34 0"/></g>';
  return s+'</svg>';}
-function sceneLabel(w,x){return 'Editorial drawing of a Bosphorus quay at Istanbul: a person in '+(x.wear.slice(0,2).join(' and '))+(x.rainy?', in the rain':'')+(x.stormy?' and strong wind':'')+', a ferry, a laundry line and a plane taking off towards the '+(x.north?'north':'south')+'.';}
+function sceneLabel(w,x){return 'Drawing of the Istanbul waterfront with the Bosphorus Bridge, Galata Tower, a mosque, the Maiden’s Tower and a city ferry. A student with a backpack stands on the quay next to a cat, wearing '+x.wear.slice(0,3).join(', ')+(x.rainy?', in the rain':'')+(x.stormy?' and strong wind':'')+'. A plane takes off towards the '+(x.north?'north':'south')+'.';}
 
 /* ---------- render ---------- */
 function days(){return D?[...new Set(D.fc.hourly.time.map(t=>t.slice(0,10)))]:[];}
@@ -168,7 +195,7 @@ function render(){if(!root)return;
  if(locked&&day>0)day=0;
  const ds=days(),d=ds[day],w=D&&d?compute(d):null,x=w?decide(w):null;
  const dname=d?new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}):'';
- const title=w?(day===0?'Today':'Tomorrow')+', '+dname+': what the weather means for your day':'What the weather means for your day';
+ const title=w?(day===0?'Today':'Tomorrow')+' in Istanbul · '+dname:'Your day in Istanbul';
  const seg='<div class="imp-seg" role="group" aria-label="Day"><button type="button" data-day="0" aria-pressed="'+(day===0)+'">Today</button><button type="button" data-day="1" aria-pressed="'+(day===1)+'"'+(locked?' disabled title="Opens after you submit your forecast"':'')+'>Tomorrow'+(locked?' · after you submit':'')+'</button></div>';
  let grid;
  if(!w)grid='<div class="imp-grid">'+'<div class="imp-skel"></div>'.repeat(6)+'</div>';
@@ -176,7 +203,7 @@ function render(){if(!root)return;
  const det=w&&open!==null&&x.tiles[open]?'<div class="imp-detail" id="impDetail" role="region" aria-label="'+x.tiles[open].h+'"><h3>'+x.tiles[open].h+'</h3><p>'+x.tiles[open].p+'</p><p class="imp-rule">How it is decided: '+x.tiles[open].rule+'</p></div>':'<div id="impDetail" hidden></div>';
  const agree=w?'<span class="imp-agree" title="Models giving daytime rain"><span class="imp-dots">'+Array.from({length:w.have},(_,i)=>'<i class="'+(i<w.nWet?'on':'')+'"></i>').join('')+'</span>'+w.nWet+' of '+w.have+' models wet</span>':'';
  const foot='<div class="imp-foot"><span>'+agree+(agree?' · ':'')+'Median of '+MODELS.length+' models and CAMS air quality, 08–20 h · '+esc(status)+'</span><span>Everyday guidance only'+(page?'':' · <a href="corner.html'+(locked?'':'?open=1')+'" target="_blank" rel="noopener">open on its own page</a>')+'</span></div>';
- root.innerHTML='<div class="imp-scene" style="background:'+(x?(x.rainy?'#cfdde5':(fin(w.cloud)&&w.cloud>=85)?'#d6e2e9':'#dcebf3'):'#dcebf3')+'">'+(w?scene(w,x):'')+'</div><div class="imp-body"><div class="imp-top"><div><div class="imp-eyebrow">Weather in daily life · LTFM</div><h2>'+esc(title)+'</h2><div class="imp-sub">Select a card for the numbers behind it.</div></div>'+seg+'</div>'+grid+det+(locked?'<div class="imp-lock">Tomorrow’s view opens after you submit, like the model numbers.</div>':'')+foot+'</div>';
+ root.innerHTML='<div class="imp-scene" style="background:'+(x?(x.rainy?'#cfdde5':(fin(w.cloud)&&w.cloud>=85)?'#d6e2e9':'#dcebf3'):'#dcebf3')+'">'+(w?scene(w,x):'')+'</div><div class="imp-body"><div class="imp-top"><div><div class="imp-eyebrow">Weather in daily life · LTFM forecast</div><h2>'+esc(title)+'</h2>'+(x?'<div class="imp-sum">'+esc(x.summary)+'</div>':'')+'<div class="imp-sub">Tap a card to see the numbers behind it.</div></div>'+seg+'</div>'+grid+det+(locked?'<div class="imp-lock">Tomorrow’s view opens after you submit, like the model numbers.</div>':'')+foot+'</div>';
 }
 function onClick(e){const b=e.target.closest('button');if(!b||!root.contains(b))return;
  if(b.dataset.day!==undefined){if(b.disabled)return;day=+b.dataset.day;try{localStorage.setItem(DK,String(day));}catch(_){}render();return;}

@@ -45,8 +45,9 @@ methods appear **only after you submit**, like the model numbers.
 
 A band under the page title turns the models into six everyday decisions for LTFM: **what to wear**, **air and dust**
 (CAMS air quality, Saharan dust), **umbrella**, **laundry**, **humidity and hair** and **runways at LTFM** (which way
-take-offs head, from the wind). The drawing beside the cards follows the forecast: rain, snow, wind, dust, the
-person's clothes and the plane's direction change with the day. Select a card for the numbers and the rule behind it.
+take-offs head, from the wind). The Istanbul waterfront drawn above the cards (Bosphorus Bridge, Galata Tower,
+Maiden's Tower, a city ferry) follows the forecast: rain, snow, wind, dust, the student's clothes and the plane's
+direction change with the day. Select a card for the numbers and the rule behind it.
 It uses the median of five models (ECMWF, ICON, GFS, Météo-France, UKMO) for 08–20 h. Tomorrow's view opens only
 after the forecast is submitted. The same band is also on its own page, `corner.html`.
 
