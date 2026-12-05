@@ -41,15 +41,14 @@ methods appear **only after you submit**, like the model numbers.
 | **Upper air and stability** | Air masses (ch. 9), lapse rates and inversions (ch. 3), CAPE (ch. 11) | Physical features for later models | Tab 2 and the coach (Tmax ≈ T850 + 13 °C rule, night inversion, showers vs. steady rain) |
 | **Analog forecast** | Analog method (ch. 13) | k-nearest neighbours over 30 years of ERA5 days | Tab 2 |
 
-## Everyday corner (`corner.html`)
+## Weather in daily life
 
-A small "Everyday corner" button in the bottom-right corner of the dashboard opens a pop-up (also on its own at `corner.html`); the dashboard layout is unchanged. It turns the forecast into six
-everyday decisions for the student's day: **what to wear (kombin)**, **dust and mask** (Copernicus air quality,
-Saharan dust), **umbrella-o-meter** (how many of 5 models are wet, and “not sure” when they split), **laundry line**,
-**hair forecast** and **plane-spotter's tip** (which way LTFM's take-offs head, from the wind). Each card prints its rule.
-Ideas from the Climate Change AI summer school: impact-based forecasting, “question zero” (no AI is needed for simple
-rules) and honest uncertainty. Drawings follow the Better Images of AI principles: people and everyday objects, no robots.
-Tomorrow's corner opens only after the forecast is submitted.
+A band under the page title turns the models into six everyday decisions for LTFM: **what to wear**, **air and dust**
+(CAMS air quality, Saharan dust), **umbrella**, **laundry**, **humidity and hair** and **runways at LTFM** (which way
+take-offs head, from the wind). The drawing beside the cards follows the forecast: rain, snow, wind, dust, the
+person's clothes and the plane's direction change with the day. Select a card for the numbers and the rule behind it.
+It uses the median of five models (ECMWF, ICON, GFS, Météo-France, UKMO) for 08–20 h. Tomorrow's view opens only
+after the forecast is submitted. The same band is also on its own page, `corner.html`.
 
 The values of **MOS · Kalman median** and **Analog (ERA5 kNN)** are saved with every submission and scored like a model,
 so after a few weeks the progress tab shows whether the AI model, the MOS correction or the analogs beat you, the
@@ -73,7 +72,8 @@ UKMO), previous-runs, ensemble and historical ERA5 APIs · MET Norway Locationfo
 
 ```
 index.html          the dashboard (open this)
-corner.html         the everyday corner
+corner.html         weather in daily life, on its own page
+impact.js           source of the daily-life band (built into both pages)
 backups/            your CSV backups (kept on your computer, not uploaded)
 eski_surumler/      earlier versions: the first HTML dashboard and the Python/Streamlit port
 docs/banner.svg     picture at the top of this page
